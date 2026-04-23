@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Configuratore Workstation Arcade Tech</title>
+  <style>
+    :root {
+      --bg: #0d2618;
+      --bg-2: #123323;
+      --panel: rgba(255,255,255,0.06);
+      --panel-strong: rgba(255,255,255,0.1);
+      --line: rgba(255,255,255,0.14);
+      --text: #f5fff8;
+      --muted: #b9d7c3;
+      --accent: #96ff70;
+      --accent-2: #45ffd1;
+      --danger: #ff6b6b;
+      --shadow: 0 0 0 1px rgba(150,255,112,0.2), 0 0 18px rgba(69,255,209,0.14);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(69,255,209,0.16), transparent 24%),
+        radial-gradient(circle at bottom left, rgba(150,255,112,0.16), transparent 28%),
+        linear-gradient(135deg, var(--bg), #07140d 60%, #0a1b12 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 32px;
+    }
+
+    .wrap {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.6fr 0.9fr;
+      gap: 24px;
+    }
+
+    .panel {
+      background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.04));
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      overflow: hidden;
+    }
+
+    .hero {
+      padding: 26px 28px 18px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(90deg, rgba(150,255,112,0.09), rgba(69,255,209,0.05));
+    }
+
+    .kicker {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      color: var(--accent-2);
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 1.05;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .subtitle {
+      margin-top: 12px;
+      color: var(--muted);
+      max-width: 780px;
+      line-height: 1.5;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      padding: 24px;
+    }
+
+    .field {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .field::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, rgba(150,255,112,0.07), transparent 40%, rgba(69,255,209,0.05));
+      pointer-events: none;
+    }
+
+    .field:hover {
+      transform: translateY(-2px);
+      border-color: rgba(150,255,112,0.42);
+      box-shadow: 0 0 0 1px rgba(150,255,112,0.28), 0 0 22px rgba(69,255,209,0.1);
+    }
+
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .tag {
+      font-size: 10px;
+      padding: 6px 8px;
+      border: 1px solid rgba(69,255,209,0.35);
+      border-radius: 999px;
+      color: var(--accent-2);
+      background: rgba(69,255,209,0.08);
+      white-space: nowrap;
+    }
+
+    select, button {
+      width: 100%;
+      appearance: none;
+      border: 1px solid rgba(255,255,255,0.14);
+      outline: none;
+      border-radius: 14px;
+      padding: 14px 16px;
+      background: rgba(7, 21, 14, 0.9);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    select:focus, button:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(150,255,112,0.12);
+    }
+
+    .muted {
+      margin-top: 10px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .included {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      background: rgba(255,255,255,0.045);
+      border: 1px dashed rgba(255,255,255,0.16);
+      border-radius: 14px;
+    }
+
+    .included strong {
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 13px;
+    }
+
+    .pill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(150,255,112,0.11);
+      color: var(--accent);
+      border: 1px solid rgba(150,255,112,0.24);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .side {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: sticky;
+      top: 24px;
+      height: fit-content;
+    }
+
+    .status {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+    }
+
+    .big {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .compat.ok { color: var(--accent); }
+    .compat.warn { color: #ffd166; }
+    .compat.bad { color: var(--danger); }
+
+    .summary-list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .summary-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      font-size: 14px;
+    }
+
+    .summary-list li:last-child { border-bottom: 0; }
+
+    .summary-list span:first-child {
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 12px;
+      min-width: 112px;
+    }
+
+    .summary-list span:last-child {
+      text-align: right;
+      font-weight: 700;
+    }
+
+    .price-box {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px;
+      border-radius: 20px;
+      border: 1px solid rgba(150,255,112,0.24);
+      background: linear-gradient(135deg, rgba(150,255,112,0.1), rgba(69,255,209,0.07));
+    }
+
+    .price-box .total {
+      font-size: 34px;
+      font-weight: 900;
+      color: white;
+    }
+
+    .cta {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      color: #04120b;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      border: 0;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(69,255,209,0.18);
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+
+    .cta:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.04);
+    }
+
+    .note {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .hud {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-top: 10px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px rgba(150,255,112,0.8);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.45; }
+    }
+
+    @media (max-width: 1080px) {
+      .wrap { grid-template-columns: 1fr; }
+      .side { position: static; }
+    }
+
+    @media (max-width: 700px) {
+      body { padding: 16px; }
+      .grid { grid-template-columns: 1fr; padding: 16px; }
+      .status { grid-template-columns: 1fr 1fr; }
+      .hero { padding: 20px 20px 14px; }
+      .side { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="panel">
+      <div class="hero">
+        <div class="kicker">Workstation Configurator // Arcade Tech Edition</div>
+        <h1>Configura la tua workstation</h1>
+        <div class="subtitle">
+          Modulo HTML in stile tecnico-gaming con menu a tendina, pronto per essere collegato a un database fornitori in dropshipping.
+          La struttura è pensata per compatibilità, prezzo dinamico e forte impatto visivo.
+        </div>
+        <div class="hud"><span class="dot"></span> Sistema attivo / selezione componenti</div>
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label for="case"><span>CASE</span><span class="tag">Ampia scelta</span></label>
+          <select id="case" data-name="CASE" data-price="0">
+            <option value="" data-price="0">Seleziona un case</option>
+            <option data-price="129">NZXT H7 Flow</option>
+            <option data-price="149">Lian Li O11 Dynamic EVO</option>
+            <option data-price="119">Corsair 4000D Airflow</option>
+            <option data-price="199">Fractal Design North XL</option>
+            <option data-price="239">be quiet! Dark Base Pro 901</option>
+          </select>
+          <div class="muted">Case popolari e molto richiesti online, con attenzione a airflow, spazio GPU e cable management.</div>
+        </div>
+
+        <div class="field">
+          <label for="psu"><span>PSU</span><span class="tag">80 Plus</span></label>
+          <select id="psu" data-name="PSU" data-price="0">
+            <option value="" data-price="0">Seleziona un alimentatore</option>
+            <option data-price="109">Corsair RM750e 750W Gold</option>
+            <option data-price="149">be quiet! Pure Power 12 M 850W</option>
+            <option data-price="189">Seasonic Focus GX 1000W</option>
+            <option data-price="229">Corsair HX1200i</option>
+            <option data-price="169">MSI MPG A850G PCIe 5.0</option>
+          </select>
+          <div class="muted">Modelli affidabili e diffusi, ideali per build workstation con margine di espansione.</div>
+        </div>
+
+        <div class="field">
+          <label for="motherboard"><span>Scheda Madre</span><span class="tag">Compatibilità smart</span></label>
+          <select id="motherboard" data-name="SCHEDA MADRE" data-price="0">
+            <option value="" data-price="0">Seleziona una scheda madre</option>
+            <option data-price="239" data-socket="AM5">ASUS TUF Gaming X670E-Plus WiFi</option>
+            <option data-price="209" data-socket="AM5">MSI MAG B650 Tomahawk WiFi</option>
+            <option data-price="289" data-socket="LGA1700">Gigabyte Z790 AORUS Elite AX</option>
+            <option data-price="259" data-socket="LGA1700">ASUS ProArt B760-Creator</option>
+            <option data-price="399" data-socket="sTR5">TRX50 Creator Workstation</option>
+          </select>
+          <div class="muted">Predisposta per controlli socket CPU ↔ motherboard e futura integrazione con disponibilità fornitori.</div>
+        </div>
+
+        <div class="field">
+          <label for="cpu"><span>Processore</span><span class="tag">CPU Popular Picks</span></label>
+          <select id="cpu" data-name="PROCESSORE" data-price="0">
+            <option value="" data-price="0">Seleziona un processore</option>
+            <option data-price="329" data-socket="AM5">AMD Ryzen 7 7800X3D</option>
+            <option data-price="479" data-socket="AM5">AMD Ryzen 9 7900X</option>
+            <option data-price="629" data-socket="AM5">AMD Ryzen 9 7950X</option>
+            <option data-price="359" data-socket="LGA1700">Intel Core i7-14700K</option>
+            <option data-price="579" data-socket="LGA1700">Intel Core i9-14900K</option>
+            <option data-price="1499" data-socket="sTR5">AMD Threadripper 7960X</option>
+          </select>
+          <div class="muted">Mix di CPU molto richieste per editing, rendering, CAD, AI locale e carichi workstation intensivi.</div>
+        </div>
+
+        <div class="field">
+          <label for="ram"><span>RAM</span><span class="tag">DDR5 / Pro</span></label>
+          <select id="ram" data-name="RAM" data-price="0">
+            <option value="" data-price="0">Seleziona la RAM</option>
+            <option data-price="109">32GB DDR5 6000 Corsair Vengeance</option>
+            <option data-price="189">64GB DDR5 6000 G.Skill Trident Z5</option>
+            <option data-price="349">128GB DDR5 5600 Kingston Fury</option>
+            <option data-price="219">64GB DDR5 Crucial Pro</option>
+            <option data-price="399">128GB DDR5 Corsair Dominator Titanium</option>
+          </select>
+          <div class="muted">Tagli di memoria richiesti nelle build moderne, con focus su capacità e stabilità operativa.</div>
+        </div>
+
+        <div class="field">
+          <label for="gpu"><span>Scheda Video</span><span class="tag">GPU Selection</span></label>
+          <select id="gpu" data-name="SCHEDA VIDEO" data-price="0">
+            <option value="" data-price="0">Seleziona una GPU</option>
+            <option data-price="599">NVIDIA GeForce RTX 4070 SUPER</option>
+            <option data-price="849">NVIDIA GeForce RTX 4070 Ti SUPER</option>
+            <option data-price="1199">NVIDIA GeForce RTX 4080 SUPER</option>
+            <option data-price="1699">NVIDIA GeForce RTX 4090</option>
+            <option data-price="549">AMD Radeon RX 7900 GRE</option>
+          </select>
+          <div class="muted">Scelte molto visibili nel mercato consumer/prosumer, pensate per workstation spinte e gaming high-end.</div>
+        </div>
+
+        <div class="field">
+          <label for="storage"><span>Storage</span><span class="tag">NVMe Ready</span></label>
+          <select id="storage" data-name="STORAGE" data-price="0">
+            <option value="" data-price="0">Seleziona lo storage</option>
+            <option data-price="99">1TB NVMe PCIe 4.0 Samsung 990 EVO</option>
+            <option data-price="159">2TB NVMe PCIe 4.0 WD Black SN850X</option>
+            <option data-price="249">4TB NVMe PCIe 4.0 Crucial T500</option>
+            <option data-price="139">2TB Samsung 990 EVO Plus</option>
+            <option data-price="299">8TB HDD Seagate IronWolf Pro</option>
+          </select>
+          <div class="muted">Selezioni bilanciate tra sistema operativo, scratch disk, archivio dati e lavoro professionale.</div>
+        </div>
+
+        <div class="field">
+          <label for="cooling"><span>Dissipazione</span><span class="tag">Air / Liquid</span></label>
+          <select id="cooling" data-name="DISSIPAZIONE" data-price="0">
+            <option value="" data-price="0">Seleziona la dissipazione</option>
+            <option data-price="89">Noctua NH-D15 chromax.black</option>
+            <option data-price="129">DeepCool Assassin IV</option>
+            <option data-price="149">Corsair iCUE H150i Elite Capellix XT</option>
+            <option data-price="169">NZXT Kraken 360 RGB</option>
+            <option data-price="109">Arctic Liquid Freezer III 360</option>
+          </select>
+          <div class="muted">Opzioni ad aria e a liquido per gestire CPU ad alte prestazioni con stile tecnico aggressivo.</div>
+        </div>
+
+        <div class="field full">
+          <label for="windows"><span>Windows 11</span><span class="tag">Versione selezionabile</span></label>
+          <select id="windows" data-name="WINDOWS 11" data-price="0">
+            <option data-price="0">Nessuna installazione sistema operativo</option>
+            <option data-price="139">Windows 11 Home</option>
+            <option data-price="199">Windows 11 Pro</option>
+            <option data-price="309">Windows 11 Pro for Workstations</option>
+          </select>
+          <div class="muted">Installazione opzionale con scelta della versione del sistema operativo.</div>
+        </div>
+
+        <div class="field full">
+          <label><span>Servizi inclusi</span><span class="tag">Sempre presenti</span></label>
+          <div class="included">
+            <strong>Assemblaggio e configurazione componenti</strong>
+            <span class="pill">Incluso</span>
+          </div>
+          <div style="height:10px"></div>
+          <div class="included">
+            <strong>Test operativo componenti con configurazione</strong>
+            <span class="pill">Incluso</span>
+          </div>
+          <div class="muted">Queste due voci sono presenti nel modulo ma non hanno flag di attivazione, perché risultano già comprese nel flusso di vendita.</div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel side">
+      <div class="status">
+        <div class="card">
+          <h3>Stato build</h3>
+          <div class="big" id="completion">0%</div>
+        </div>
+        <div class="card">
+          <h3>Compatibilità</h3>
+          <div class="big compat warn" id="compatibility">CHECK</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Riepilogo configurazione</h3>
+        <ul class="summary-list" id="summaryList">
+          <li><span>CASE</span><span>Non selezionato</span></li>
+          <li><span>PSU</span><span>Non selezionato</span></li>
+          <li><span>SCHEDA MADRE</span><span>Non selezionato</span></li>
+          <li><span>PROCESSORE</span><span>Non selezionato</span></li>
+          <li><span>RAM</span><span>Non selezionato</span></li>
+          <li><span>SCHEDA VIDEO</span><span>Non selezionato</span></li>
+          <li><span>STORAGE</span><span>Non selezionato</span></li>
+          <li><span>DISSIPAZIONE</span><span>Non selezionato</span></li>
+          <li><span>WINDOWS 11</span><span>Nessuna installazione sistema operativo</span></li>
+        </ul>
+      </div>
+
+      <div class="price-box">
+        <div>
+          <div class="note">Totale indicativo componenti e servizi selezionati</div>
+          <div class="total" id="totalPrice">€0</div>
+        </div>
+        <div class="pill">Live</div>
+      </div>
+
+      <button class="cta">Genera preventivo</button>
+      <div class="note">
+        Questo mockup HTML è pensato per Canva AI o per una successiva integrazione web. I menu possono essere collegati a database esterni, API dropshipping e logiche di compatibilità avanzate.
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const selects = [...document.querySelectorAll('select')];
+    const summaryList = document.getElementById('summaryList');
+    const totalPrice = document.getElementById('totalPrice');
+    const completion = document.getElementById('completion');
+    const compatibility = document.getElementById('compatibility');
+
+    function formatEuro(value) {
+      return new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(value);
+    }
+
+    function getSelectedText(select) {
+      return select.options[select.selectedIndex]?.text || 'Non selezionato';
+    }
+
+    function getSelectedPrice(select) {
+      return Number(select.options[select.selectedIndex]?.dataset.price || 0);
+    }
+
+    function evaluateCompatibility() {
+      const motherboard = document.getElementById('motherboard');
+      const cpu = document.getElementById('cpu');
+
+      const mbSocket = motherboard.options[motherboard.selectedIndex]?.dataset.socket || '';
+      const cpuSocket = cpu.options[cpu.selectedIndex]?.dataset.socket || '';
+
+      if (!mbSocket || !cpuSocket) {
+        compatibility.textContent = 'CHECK';
+        compatibility.className = 'big compat warn';
+        return;
+      }
+
+      if (mbSocket === cpuSocket) {
+        compatibility.textContent = 'OK';
+        compatibility.className = 'big compat ok';
+      } else {
+        compatibility.textContent = 'ERRORE';
+        compatibility.className = 'big compat bad';
+      }
+    }
+
+    function updateSummary() {
+      const rows = selects.map(select => {
+        const name = select.dataset.name;
+        const value = getSelectedText(select);
+        return `<li><span>${name}</span><span>${value}</span></li>`;
+      }).join('');
+
+      summaryList.innerHTML = rows;
+    }
+
+    function updateTotals() {
+      const total = selects.reduce((sum, select) => sum + getSelectedPrice(select), 0);
+      totalPrice.textContent = formatEuro(total);
+    }
+
+    function updateCompletion() {
+      const requiredIds = ['case', 'psu', 'motherboard', 'cpu', 'ram', 'gpu', 'storage', 'cooling'];
+      const completed = requiredIds.filter(id => document.getElementById(id).selectedIndex > 0).length;
+      const percentage = Math.round((completed / requiredIds.length) * 100);
+      completion.textContent = percentage + '%';
+    }
+
+    function refresh() {
+      updateSummary();
+      updateTotals();
+      updateCompletion();
+      evaluateCompatibility();
+    }
+
+    selects.forEach(select => select.addEventListener('change', refresh));
+    refresh();
+  </script>
+</body>
+</html>
